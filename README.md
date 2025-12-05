@@ -1,21 +1,119 @@
 # 📊 Relatório de Integração - Mercado Livre
 
-## 📅 Período de Desenvolvimento
-- **Início**: 03/12/2025 (05:16)
-- **Término**: 04/12/2025 (11:23)
-- **Duração Total**: ~2 dias de desenvolvimento
+## 📅 Contexto do Projeto
+
+### Sprint Intensiva (02/12 a 04/12/2025)
+- **Tipo**: Sprint intensiva realizada em casa
+- **Período**: 02/12 a 04/12/2025 (3 dias)
+- **Primeiro Commit**: 03/12/2025 (05:16)
+- **Último Commit**: 04/12/2025 (11:23)
 - **Branch**: `feat/mercado-livre-cards`
+
+### Contexto Prévio
+
+Antes desta sprint, já havia sido realizada uma tentativa de integração com **Mercado Pago**, que foi posteriormente refatorada para usar a API do **Mercado Livre**. Durante o processo de desenvolvimento, foram enfrentadas diversas dificuldades e realizados estudos extensivos:
+
+#### Trabalhos Realizados Anteriormente:
+1. **Integração com Mercado Pago** (tentativa inicial)
+   - Implementação inicial com Mercado Pago
+   - Posteriormente refatorada para Mercado Livre
+
+2. **Estudos das APIs do Mercado Livre**
+   - Análise detalhada da documentação oficial
+   - Estudo dos endpoints disponíveis
+   - Entendimento do fluxo de autenticação OAuth
+   - Compreensão do sistema de tokens (access_token e refresh_token)
+
+3. **Criação da Aplicação no Mercado Livre**
+   - Configuração da aplicação na conta do Mercado Livre
+   - Obtenção de credenciais (client_id, client_secret)
+   - Configuração de URLs de callback e webhooks
+
+4. **Testes de API via Postman**
+   - Testes extensivos de todos os endpoints necessários
+   - Validação de estruturas de dados
+   - Testes de autenticação e tokens
+
+#### Dificuldades Enfrentadas (Antes da Sprint):
+
+1. **Criação de Usuários de Teste via API**
+   - Múltiplas tentativas de criação de usuários de teste
+   - Dificuldades com a API de criação de usuários
+   - Necessidade de entender o fluxo completo de autenticação
+
+2. **Criação de Produtos de Teste via API**
+   - Dificuldades na criação de produtos/anúncios via API
+   - Muitas tentativas até conseguir criar produtos de teste
+   - Entendimento da estrutura de dados necessária
+
+3. **Entendimento dos Tokens**
+   - Documentação do Mercado Livre sobre tokens não era totalmente clara
+   - Necessário entender o ciclo de vida dos tokens
+   - Compreensão da diferença entre access_token e refresh_token
+   - Entendimento de quando e como renovar tokens
 
 ---
 
-## 🎯 Objetivo da Integração
+## 🎯 Objetivo da Sprint (02/12 a 04/12/2025)
 
-Implementar integração completa com o Mercado Livre para:
+Com base nos estudos e testes anteriores, a sprint intensiva focou em implementar a integração completa com o Mercado Livre:
+
 1. Receber notificações de compras via webhook
 2. Processar pagamentos automaticamente
 3. Enviar mensagens automáticas para compradores com código de ativação
 4. Permitir que usuários ativem planos usando código de compra
 5. Gerenciar renovação automática de tokens de acesso
+6. Refatorar código existente do Mercado Pago para Mercado Livre
+
+---
+
+## ✅ O Que Foi Feito na Sprint (02/12 a 04/12/2025)
+
+### **Dia 02/12/2025**
+- Início da sprint intensiva
+- Planejamento e organização do trabalho
+- Revisão dos estudos e testes anteriores
+- Preparação do ambiente de desenvolvimento
+
+### **Dia 03/12/2025**
+**Commit 1 (05:16)**: `feat: adiciona integração com Mercado Livre e webhooks de pagamento`
+- ✅ Refatoração do código do Mercado Pago para Mercado Livre
+- ✅ Implementação do `MercadoLivreService` completo
+- ✅ Criação do endpoint de webhook `/api/webhook/mercadolivre`
+- ✅ Processamento de notificações (orders e payments)
+- ✅ Busca de dados na API do Mercado Livre
+- ✅ Extração de SKU dos pedidos
+- ✅ Salvamento de compras no banco de dados
+- ✅ Envio de mensagens automáticas para compradores
+
+**Commit 2 (18:08)**: `feat: Implementa fluxo de validação de código de compra do Mercado Livre`
+- ✅ Criação das migrations para `mercado_livre_compras` e `mercado_livre_planos`
+- ✅ Criação dos Models `MercadoLivreCompra` e `MercadoLivrePlano`
+- ✅ Implementação do método `validarCodigoCompra()` no service
+- ✅ Criação do `AtivarPlanoController` com rotas GET/POST
+- ✅ Criação da view `ativar-plano/create.blade.php`
+- ✅ Integração com `UsuarioPlanoService` para ativação automática
+- ✅ Redirecionamento para criação de card após validação
+
+### **Dia 04/12/2025**
+**Commit 3 (11:23)**: `feat: implementa renovação automática de tokens do Mercado Livre`
+- ✅ Criação da migration `mercado_livre_tokens`
+- ✅ Criação do Model `MercadoLivreToken` com métodos de validação
+- ✅ Implementação do método `getValidAccessToken()` para renovação automática
+- ✅ Implementação do método `renovarToken()` usando refresh_token
+- ✅ Criação do comando artisan `mercadolivre:inicializar-tokens`
+- ✅ Ajuste de timezone para America/Sao_Paulo
+- ✅ Suporte a `MERCADO_LIVRE_REFRESH_TOKEN` no .env
+- ✅ Documentação completa em `RENOVACAO_TOKEN_MERCADOLIVRE.md`
+- ✅ Sistema de renovação automática quando token está próximo de expirar (menos de 5 minutos)
+
+### **Resumo da Sprint**
+- **3 commits** realizados
+- **~2.100+ linhas de código** implementadas
+- **10 arquivos criados**
+- **4 arquivos modificados**
+- **4 migrations** criadas
+- **Sistema completo** de integração funcional
 
 ---
 
@@ -208,42 +306,69 @@ Serviço principal que gerencia toda a integração:
 
 ## 🚧 Dificuldades Encontradas
 
-### 1. **Documentação da API do Mercado Livre**
-- **Problema**: Documentação não é muito clara sobre alguns endpoints
-- **Solução**: Muitos testes manuais e análise de respostas da API
-- **Tempo**: ~2-3 horas
+### **Dificuldades Pré-Sprint (Antes de 02/12/2025)**
 
-### 2. **Estrutura de Webhooks**
+#### 1. **Criação de Usuários de Teste via API**
+- **Problema**: Múltiplas tentativas de criação de usuários de teste através da API do Mercado Livre
+- **Dificuldade**: API não era totalmente clara sobre o processo de criação
+- **Solução**: Muitas tentativas até entender o fluxo correto e conseguir criar usuários de teste
+- **Tempo**: Várias horas de tentativas
+
+#### 2. **Criação de Produtos de Teste via API**
+- **Problema**: Dificuldades significativas na criação de produtos/anúncios via API
+- **Dificuldade**: Estrutura de dados complexa e documentação não totalmente clara
+- **Solução**: Muitas tentativas até conseguir criar produtos de teste funcionais
+- **Tempo**: Várias horas de tentativas
+
+#### 3. **Entendimento dos Tokens da Documentação**
+- **Problema**: Documentação do Mercado Livre sobre tokens não era totalmente clara
+- **Dificuldade**: 
+  - Diferença entre access_token e refresh_token
+  - Quando e como renovar tokens
+  - Ciclo de vida dos tokens
+  - Onde armazenar tokens
+- **Solução**: Estudos extensivos da documentação + testes práticos via Postman
+- **Tempo**: Várias horas de estudo e testes
+
+#### 4. **Refatoração do Mercado Pago para Mercado Livre**
+- **Problema**: Código existente estava integrado com Mercado Pago
+- **Dificuldade**: Necessário adaptar toda a lógica para API do Mercado Livre
+- **Solução**: Refatoração completa do serviço e endpoints
+- **Tempo**: Incluído na sprint
+
+### **Dificuldades Durante a Sprint (02/12 a 04/12/2025)**
+
+#### 1. **Estrutura de Webhooks**
 - **Problema**: Mercado Livre envia webhooks em formatos diferentes (orders vs payments)
 - **Solução**: Implementação de lógica para identificar tipo e processar adequadamente
 - **Tempo**: ~1 hora
 
-### 3. **Renovação de Tokens**
+#### 2. **Renovação de Tokens**
 - **Problema**: Tokens expiram em 6 horas, precisava de renovação automática
 - **Solução**: Sistema completo de gerenciamento de tokens com renovação automática
 - **Tempo**: ~3-4 horas (incluindo testes)
 
-### 4. **Extração de SKU**
+#### 3. **Extração de SKU**
 - **Problema**: SKU pode vir em diferentes lugares dependendo do tipo de notificação
 - **Solução**: Lógica robusta para extrair SKU de diferentes estruturas
 - **Tempo**: ~1 hora
 
-### 5. **Prevenção de Duplicatas**
+#### 4. **Prevenção de Duplicatas**
 - **Problema**: Mercado Livre pode enviar múltiplas notificações para o mesmo pedido
 - **Solução**: Verificação antes de processar + verificação no salvamento
 - **Tempo**: ~1 hora
 
-### 6. **Mapeamento SKU -> Plano**
+#### 5. **Mapeamento SKU -> Plano**
 - **Problema**: Precisava de sistema flexível para mapear SKUs a planos
 - **Solução**: Tabela de mapeamento com flag ativo/inativo
 - **Tempo**: ~30 minutos
 
-### 7. **Envio de Mensagens**
+#### 6. **Envio de Mensagens**
 - **Problema**: API de mensagens do ML tem estrutura específica
 - **Solução**: Implementação seguindo documentação oficial
 - **Tempo**: ~1 hora
 
-### 8. **Timezone e Timestamps**
+#### 7. **Timezone e Timestamps**
 - **Problema**: Tokens salvos com timezone incorreto
 - **Solução**: Ajuste para usar America/Sao_Paulo
 - **Tempo**: ~30 minutos
@@ -252,9 +377,21 @@ Serviço principal que gerencia toda a integração:
 
 ## ⏱️ Estimativa de Tempo Gasto
 
+### **Trabalho Pré-Sprint (Antes de 02/12/2025)**
+- Estudos das APIs do Mercado Livre: Várias horas
+- Criação de usuários de teste (múltiplas tentativas): Várias horas
+- Criação de produtos de teste (múltiplas tentativas): Várias horas
+- Entendimento dos tokens e documentação: Várias horas
+- Testes de API via Postman: Várias horas
+- Criação da aplicação no Mercado Livre: ~1 hora
+
+### **Sprint Intensiva (02/12 a 04/12/2025)**
+
+**Período**: 3 dias de trabalho intensivo em casa
+
 | Tarefa | Tempo Estimado |
 |--------|---------------|
-| Análise da API do Mercado Livre | 2-3 horas |
+| Refatoração do código do Mercado Pago para Mercado Livre | 2-3 horas |
 | Implementação do webhook básico | 2 horas |
 | Processamento de orders | 2 horas |
 | Processamento de payments | 1 hora |
@@ -267,11 +404,34 @@ Serviço principal que gerencia toda a integração:
 | Prevenção de duplicatas | 1 hora |
 | Testes e ajustes | 3-4 horas |
 | Documentação | 1 hora |
-| **TOTAL** | **~20-24 horas** |
+| **TOTAL DA SPRINT** | **~20-24 horas** |
+
+*Nota: A sprint foi realizada de forma intensiva nos dias 02/12 a 04/12, com os primeiros commits sendo realizados no dia 03/12 e finalização no dia 04/12. O trabalho prévio de estudos, testes e configuração não está contabilizado neste total.*
 
 ---
 
 ## 🧪 Testes de API
+
+### **Testes Pré-Sprint (Antes de 02/12/2025)**
+
+Durante o período de estudos e preparação, foram realizados testes extensivos via **Postman**:
+
+1. **Testes de Autenticação**
+   - OAuth flow completo
+   - Obtenção de access_token e refresh_token
+   - Renovação de tokens
+
+2. **Testes de Endpoints**
+   - Criação de usuários de teste (múltiplas tentativas)
+   - Criação de produtos/anúncios (múltiplas tentativas)
+   - Busca de orders
+   - Busca de payments/collections
+   - Envio de mensagens
+
+3. **Validação de Estruturas de Dados**
+   - Análise de respostas da API
+   - Identificação de campos obrigatórios
+   - Mapeamento de estruturas JSON
 
 ### **Desafios nos Testes**
 
@@ -295,7 +455,7 @@ Serviço principal que gerencia toda a integração:
    - Alguns campos podem não estar presentes
    - Necessário tratamento robusto de erros
 
-### **Estratégias de Teste Utilizadas**
+### **Estratégias de Teste Utilizadas na Sprint**
 
 1. **Testes Manuais**
    - Criação de pedidos de teste no Mercado Livre
@@ -392,22 +552,47 @@ php artisan mercadolivre:inicializar-tokens
 
 ---
 
-## 📊 Estatísticas da Implementação
+## 📊 Estatísticas da Sprint (02/12 a 04/12/2025)
 
 - **Arquivos Criados**: 10
 - **Arquivos Modificados**: 4
 - **Linhas de Código**: ~2.100+
 - **Models**: 3
 - **Controllers**: 2
-- **Services**: 1 (completo)
+- **Services**: 1 (completo - 1.310 linhas)
 - **Migrations**: 4
 - **Views**: 1
 - **Commands**: 1
 - **Rotas**: 3 (webhook + ativação)
+- **Commits**: 3
+- **Duração**: 3 dias de trabalho intensivo
 
 ---
 
 ## 🎓 Lições Aprendidas
+
+### **Lições do Período Pré-Sprint**
+
+1. **Estudos prévios são essenciais**
+   - Investir tempo em entender a API antes de implementar economiza tempo depois
+   - Testes via Postman ajudam muito a entender estruturas de dados
+   - Documentação pode ser melhorada, mas testes práticos complementam bem
+
+2. **Criação de dados de teste é desafiador**
+   - APIs de criação de usuários/produtos podem ser complexas
+   - Múltiplas tentativas são normais e fazem parte do aprendizado
+   - Persistência é importante quando enfrentando dificuldades
+
+3. **Entendimento de tokens é fundamental**
+   - Compreender o ciclo de vida dos tokens evita problemas futuros
+   - Documentação sobre tokens pode não ser totalmente clara
+   - Testes práticos ajudam a entender melhor que apenas leitura
+
+4. **Refatoração requer planejamento**
+   - Mudar de Mercado Pago para Mercado Livre exigiu repensar a arquitetura
+   - Código bem estruturado facilita refatorações
+
+### **Lições da Sprint (02/12 a 04/12)**
 
 1. **API do Mercado Livre é complexa**
    - Muitos endpoints diferentes
@@ -415,7 +600,7 @@ php artisan mercadolivre:inicializar-tokens
    - Documentação pode ser melhorada
 
 2. **Renovação de Tokens é essencial**
-   - Tokens expiram rapidamente
+   - Tokens expiram rapidamente (6 horas)
    - Renovação automática evita problemas
    - Sistema robusto de gerenciamento é necessário
 
@@ -433,6 +618,11 @@ php artisan mercadolivre:inicializar-tokens
    - SKUs podem mudar
    - Planos podem mudar
    - Sistema deve ser configurável
+
+6. **Sprint intensiva requer organização**
+   - Trabalho em casa pode ser produtivo com foco
+   - Estudos prévios facilitam implementação rápida
+   - Documentação durante o desenvolvimento ajuda muito
 
 ---
 
@@ -491,6 +681,6 @@ php artisan mercadolivre:inicializar-tokens
 ---
 
 **Desenvolvido por**: Equipe iVCard  
-**Data**: Dezembro 2025  
+**Período**: 02/12 a 04/12/2025  
 **Versão**: 1.0
 
